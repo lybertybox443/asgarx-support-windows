@@ -1,4 +1,4 @@
-name: Windows admin check
+name: Windows launcher
 on:
   push:
     branches: [main]
@@ -7,7 +7,10 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: windows-2022
+    strategy:
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -24,4 +27,18 @@ jobs:
           $code = $LASTEXITCODE
           Write-Host $out
           if ($code -ne 0 -or $out -notcontains 'ASGARX_ADMIN_OK') { throw 'Controle administrateur en echec' }
+          if (Get-Service RustDesk -ErrorAction SilentlyContinue) { throw 'Service inattendu' }
+      - name: Tester le lancement RunAs et les contrôles du téléchargement
+        shell: powershell
+        run: |
+          $d = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'Downloads (Asgarx)')
+          Set-Content -Path "$d\Installer-Asgarx.cmd" -Value '@exit /b 99'
+          $script = Join-Path $d 'Installer-Asgarx-1.0.2.cmd'
+          Copy-Item .\Installer-Asgarx.cmd $script
+          $out = & $script --diagnostic
+          $code = $LASTEXITCODE
+          $out | Write-Host
+          if ($code -ne 0 -or $out -notcontains 'ASGARX_LAUNCH_SHA256_SIGNATURE_OK') {
+            throw "Echec du parcours de lancement ($code)"
+          }
           if (Get-Service RustDesk -ErrorAction SilentlyContinue) { throw 'Service inattendu' }
