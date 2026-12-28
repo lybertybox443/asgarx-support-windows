@@ -54,3 +54,4 @@ Scenario noHost $false 'indisponible' 0
 Scenario noPersist $false 'service/custom-rendezvous-server' 21
 Scenario untrusted $false 'Signature de RustDesk' 0
 if (Get-Service RustDesk -ErrorAction SilentlyContinue) { throw 'Unexpected real service' }
+exit 0

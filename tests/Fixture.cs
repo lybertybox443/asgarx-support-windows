@@ -46,4 +46,3 @@ class Fixture {
         return 0;
     }
 }
-}
