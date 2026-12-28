@@ -1,0 +1,27 @@
+name: Windows admin check
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Test du lanceur sans installation
+        shell: powershell
+        run: |
+          $hash = (Get-FileHash .\Installer-Asgarx.cmd -Algorithm SHA256).Hash
+          if ($hash -ne ((Get-Content SHA256SUMS) -split ' ')[0]) { throw 'SHA-256 incorrect' }
+          $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+          Write-Host "Ancien test : $($principal.IsInRole('Administrator'))"
+          $out = & .\Installer-Asgarx.cmd --check-admin
+          $code = $LASTEXITCODE
+          Write-Host $out
+          if ($code -ne 0 -or $out -notcontains 'ASGARX_ADMIN_OK') { throw 'Controle administrateur en echec' }
+          if (Get-Service RustDesk -ErrorAction SilentlyContinue) { throw 'Service inattendu' }

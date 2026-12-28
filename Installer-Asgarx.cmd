@@ -1,8 +1,11 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Asgarx Support - Installation de RustDesk
+title Asgarx Support 1.0.1 - Installation de RustDesk
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if exist "%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe" set "PS=%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
+set "ASGARX_CHECK="
+if /I "%~1"=="--check-admin" set "ASGARX_CHECK=1"
+if defined ASGARX_CHECK goto install
 if /I "%~1"=="admin" goto install
 set "ASGARX_FILE=%~f0"
 echo Asgarx Support - Installation du service RustDesk pour Windows x64
@@ -18,7 +21,8 @@ cd /d "%SystemRoot%\System32"
   "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; try {" ^
   "if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Windows x64 requis.' };" ^
   "$id=[Security.Principal.WindowsIdentity]::GetCurrent();" ^
-  "if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole('Administrator')) { throw 'Droits administrateur requis.' };" ^
+  "if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Droits administrateur absents. Clic droit sur le fichier puis Executer en tant qu administrateur.' };" ^
+  "if ($env:ASGARX_CHECK -eq '1') { Write-Host 'ASGARX_ADMIN_OK'; exit 0 };" ^
   "$server='support.srv1.asgarx.com'; $publicKey='kDLZ+kRe2YK7MqtE2M2fBzUwg3qkUANjtdNp20S8w9o=';" ^
   "$exe=Join-Path $env:ProgramFiles 'RustDesk\RustDesk.exe';" ^
   "if ((Test-Path $exe) -or (Get-Service RustDesk -ErrorAction SilentlyContinue) -or (Get-Process RustDesk -ErrorAction SilentlyContinue)) { throw 'RustDesk deja present ou actif. Configuration existante preservee.' };" ^
@@ -57,10 +61,12 @@ cd /d "%SystemRoot%\System32"
   "Write-Host 'RustDesk configure. Verifier le statut en ligne dans RustDesk.' -ForegroundColor Green" ^
   "} catch { Write-Host $_.Exception.Message -ForegroundColor Red; exit 1 }"
 if errorlevel 1 goto failed
+if defined ASGARX_CHECK exit /b 0
 pause
 exit /b 0
 
 :failed
+if defined ASGARX_CHECK exit /b 1
 echo Installation interrompue ou configuration non verifiee.
 pause
 exit /b 1
