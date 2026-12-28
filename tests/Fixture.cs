@@ -43,6 +43,10 @@ class Fixture {
             Directory.CreateDirectory(Path.GetDirectoryName(service));
             File.WriteAllLines(service,toml);
         }
+        if (test == "userBlank" && map.Count == 8 && !File.Exists(Path.Combine(root,"cleared"))) {
+            File.WriteAllText(user, "[options]\n");
+            File.WriteAllText(Path.Combine(root,"cleared"),"1");
+        }
         return 0;
     }
 }

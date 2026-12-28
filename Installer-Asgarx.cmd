@@ -134,9 +134,9 @@ rem Configuration
   "$state=@{};" ^
   "foreach ($k in $opts.Keys) { $state[$k]=Invoke-Client ('--option '+$k) };" ^
   "Check-Target $state;" ^
-  "$disk=Read-ServiceSettings; Check-Target $disk;" ^
+  "$disk=Read-ServiceSettings; Check-Target $disk; $userDisk=Read-Settings $env:APPDATA; Check-Target $userDisk;" ^
   "foreach ($k in $opts.Keys) {" ^
-  "if ($state[$k] -cne $opts[$k] -or $disk[$k] -cne $opts[$k]) {" ^
+  "if ($state[$k] -cne $opts[$k] -or $disk[$k] -cne $opts[$k] -or $userDisk[$k] -cne $opts[$k]) {" ^
   "Write-Host 'Application de' $k;" ^
   "$null=Invoke-Client ('--option '+$k+' '+$opts[$k]);" ^
   "Start-Sleep -Milliseconds 400;" ^

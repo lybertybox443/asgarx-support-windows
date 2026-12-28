@@ -48,6 +48,7 @@ function Scenario($name,$success,$pattern,$writes) {
     Write-Host "PASS $name"
 }
 Scenario empty $true '7 reglages verifies' 7
+Scenario userBlank $true 'profil/custom-rendezvous-server' 14
 Scenario retry $true '7 reglages verifies' 8
 Scenario conflict $false 'Configuration differente' 0
 Scenario noHost $false 'indisponible' 0
