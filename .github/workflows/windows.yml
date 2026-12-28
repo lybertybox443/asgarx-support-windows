@@ -28,17 +28,6 @@ jobs:
           Write-Host $out
           if ($code -ne 0 -or $out -notcontains 'ASGARX_ADMIN_OK') { throw 'Controle administrateur en echec' }
           if (Get-Service RustDesk -ErrorAction SilentlyContinue) { throw 'Service inattendu' }
-      - name: Tester le lancement RunAs et les contrôles du téléchargement
+      - name: Simuler la reparation sans client RustDesk
         shell: powershell
-        run: |
-          $d = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'Downloads (Asgarx)')
-          Set-Content -Path "$d\Installer-Asgarx.cmd" -Value '@exit /b 99'
-          $script = Join-Path $d 'Installer-Asgarx-1.0.2.cmd'
-          Copy-Item .\Installer-Asgarx.cmd $script
-          $out = & $script --diagnostic
-          $code = $LASTEXITCODE
-          $out | Write-Host
-          if ($code -ne 0 -or $out -notcontains 'ASGARX_LAUNCH_SHA256_SIGNATURE_OK') {
-            throw "Echec du parcours de lancement ($code)"
-          }
-          if (Get-Service RustDesk -ErrorAction SilentlyContinue) { throw 'Service inattendu' }
+        run: .\tests\Simulate.ps1
