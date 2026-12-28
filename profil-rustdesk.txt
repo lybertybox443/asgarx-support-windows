@@ -1,0 +1,1 @@
+{"host":"support.srv1.asgarx.com","relay":"support.srv1.asgarx.com","api":"https://support.srv1.asgarx.com","key":"kDLZ+kRe2YK7MqtE2M2fBzUwg3qkUANjtdNp20S8w9o="}
